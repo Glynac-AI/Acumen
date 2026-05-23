@@ -197,7 +197,7 @@ export default function About() {
                     <StaggerContainer className="space-y-6">
                         {[
                             {
-                                name: "Andrew Rosenthal",
+                                name: "Andrew Isaac Rosenthal",
                                 role: "CEO at Acumen, President at Glynac",
                                 expertise: `Ex founder of Link People, which he built into a 1,500-unit turnkey subleasing platform in Shanghai before achieving a successful exit through its sale to Dothink, a publicly listed Hong Kong developer. Brings private equity experience in both the US and China, with a proven track record in operational scaling and strategy`,
                                 accent: "primary",
