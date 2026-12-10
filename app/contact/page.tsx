@@ -8,7 +8,7 @@ import Section from '@/components/ui/Section';
 import Card from '@/components/ui/Card';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import StaggerContainer from '@/components/ui/StaggerContainer';
-import { Mail, Phone, MapPin, Linkedin, CheckCircle2, ArrowUpRight } from 'lucide-react';
+import { Mail, MapPin, Linkedin, CheckCircle2, ArrowUpRight } from 'lucide-react';
 import { fadeInUp } from '@/lib/animations';
 
 export default function Contact() {
@@ -19,23 +19,15 @@ export default function Contact() {
         contactName: '',
         role: '',
         email: '',
-        phone: '',
         firmSize: '',
         interest: '',
         message: '',
         meetingTimes: '',
-        consentMarketing: false,
-        consentNonMarketing: false,
     });
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setErrorMessage('');
-
-        if ((formData.consentMarketing || formData.consentNonMarketing) && !formData.phone.trim()) {
-            setErrorMessage('A phone number is required to opt into SMS messages.');
-            return;
-        }
 
         try {
             const response = await fetch('/api/contact', {
@@ -131,20 +123,6 @@ export default function Contact() {
                                         </div>
                                     </Card>
                                 </motion.div>
-
-                                {/*<motion.div variants={fadeInUp}>
-                                    <Card className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                                        <div className="flex items-start gap-4 p-6">
-                                            <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors duration-300">
-                                                <Phone className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
-                                            </div>
-                                            <div>
-                                                <h3 className="font-semibold text-primary mb-1">Phone</h3>
-                                                <p className="text-primary/70">+1 (555) 123-4567</p>
-                                            </div>
-                                        </div>
-                                    </Card>
-                                </motion.div>*/}
 
                                 <motion.div variants={fadeInUp}>
                                     <Card className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
@@ -279,39 +257,23 @@ export default function Contact() {
                                                     </div>
                                                 </div>
 
-                                                <div className="grid md:grid-cols-2 gap-6">
-                                                    <div>
-                                                        <label className="block text-sm font-medium text-primary mb-2">
-                                                            Phone (Optional unless opting into SMS)
-                                                        </label>
-                                                        <input
-                                                            type="tel"
-                                                            name="phone"
-                                                            value={formData.phone}
-                                                            onChange={handleChange}
-                                                            className="w-full px-4 py-3 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-accent hover:border-accent/30 transition-colors"
-                                                            placeholder="+1 (555) 000-0000"
-                                                        />
-                                                    </div>
-
-                                                    <div>
-                                                        <label className="block text-sm font-medium text-primary mb-2">
-                                                            Firm Size *
-                                                        </label>
-                                                        <select
-                                                            name="firmSize"
-                                                            value={formData.firmSize}
-                                                            onChange={handleChange}
-                                                            required
-                                                            className="w-full px-4 py-3 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-accent hover:border-accent/30 transition-colors"
-                                                        >
-                                                            <option value="">Select size</option>
-                                                            <option value="1-10">1-10 advisors</option>
-                                                            <option value="11-50">11-50 advisors</option>
-                                                            <option value="51-200">51-200 advisors</option>
-                                                            <option value="200+">200+ advisors</option>
-                                                        </select>
-                                                    </div>
+                                                <div>
+                                                    <label className="block text-sm font-medium text-primary mb-2">
+                                                        Firm Size *
+                                                    </label>
+                                                    <select
+                                                        name="firmSize"
+                                                        value={formData.firmSize}
+                                                        onChange={handleChange}
+                                                        required
+                                                        className="w-full px-4 py-3 border border-primary/20 rounded-md focus:outline-none focus:ring-2 focus:ring-accent hover:border-accent/30 transition-colors"
+                                                    >
+                                                        <option value="">Select size</option>
+                                                        <option value="1-10">1-10 advisors</option>
+                                                        <option value="11-50">11-50 advisors</option>
+                                                        <option value="51-200">51-200 advisors</option>
+                                                        <option value="200+">200+ advisors</option>
+                                                    </select>
                                                 </div>
 
                                                 <div>
@@ -365,47 +327,15 @@ export default function Contact() {
                                                     />
                                                 </div>
 
-                                                {/* Marketing SMS Consent */}
-                                                <div className="flex items-start gap-3">
-                                                    <input
-                                                        type="checkbox"
-                                                        name="consentMarketing"
-                                                        checked={formData.consentMarketing}
-                                                        onChange={handleChange}
-                                                        className="mt-1 w-4 h-4 text-accent border-primary/20 rounded focus:ring-2 focus:ring-accent"
-                                                    />
-                                                    <label className="text-sm text-primary/70">
-                                                        I agree to receive marketing SMS from Acumen Strategy, including service announcements, educational updates, event invitations, and promotional offers. Message frequency varies. Msg & data rates may apply. Reply HELP for help and STOP to unsubscribe.
-                                                    </label>
-                                                </div>
-
-                                                {/* Non-Marketing SMS Consent */}
-                                                <div className="flex items-start gap-3">
-                                                    <input
-                                                        type="checkbox"
-                                                        name="consentNonMarketing"
-                                                        checked={formData.consentNonMarketing}
-                                                        onChange={handleChange}
-                                                        className="mt-1 w-4 h-4 text-accent border-primary/20 rounded focus:ring-2 focus:ring-accent"
-                                                    />
-                                                    <label className="text-sm text-primary/70">
-                                                        I agree to receive transactional SMS from Acumen Strategy, including service updates, appointment reminders, account notifications, support updates, billing alerts, and verification-related messages. Message frequency varies. Msg & data rates may apply. Reply HELP for help and STOP to unsubscribe.
-                                                    </label>
-                                                </div>
-
                                                 {/* Terms of Service & Privacy Policy */}
                                                 <div className="text-sm text-primary/70 text-center pt-2">
                                                     By submitting this form, you agree to our{' '}
                                                     <a href="/legal/terms" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                                                         Terms of Service
                                                     </a>
-                                                    ,{' '}
+                                                    {' '}and{' '}
                                                     <a href="/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                                                         Privacy Policy
-                                                    </a>
-                                                    ,{' '}and{' '}
-                                                    <a href="/legal/sms-terms" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                                                        SMS Terms & Conditions
                                                     </a>
                                                     .
                                                 </div>

@@ -36,24 +36,6 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid sourcePage' }, { status: 400 });
         }
 
-        const consentMarketing = trimmedBody.consentMarketing;
-        const consentNonMarketing = trimmedBody.consentNonMarketing;
-
-        if (consentMarketing !== undefined && typeof consentMarketing !== 'boolean') {
-            return NextResponse.json({ error: 'consentMarketing must be a boolean' }, { status: 400 });
-        }
-
-        if (consentNonMarketing !== undefined && typeof consentNonMarketing !== 'boolean') {
-            return NextResponse.json({ error: 'consentNonMarketing must be a boolean' }, { status: 400 });
-        }
-
-        if ((consentMarketing === true || consentNonMarketing === true) && !trimmedBody.phone) {
-            return NextResponse.json(
-                { error: 'A phone number is required when opting into SMS messages.' },
-                { status: 400 }
-            );
-        }
-
         const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
         const userAgent = request.headers.get('user-agent') || 'unknown';
 
@@ -62,13 +44,10 @@ export async function POST(request: Request) {
             contactName: trimmedBody.contactName,
             role: trimmedBody.role,
             email: trimmedBody.email,
-            phone: trimmedBody.phone || '',
             firmSize: trimmedBody.firmSize,
             interest: trimmedBody.interest,
             message: trimmedBody.message,
             meetingTimes: trimmedBody.meetingTimes || '',
-            consentMarketing: Boolean(consentMarketing),
-            consentNonMarketing: Boolean(consentNonMarketing),
             sourcePage: trimmedBody.sourcePage,
             submittedAt: new Date().toISOString(),
             userAgent,
