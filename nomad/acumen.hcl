@@ -71,7 +71,7 @@ job "acumen" {
       driver = "docker"
 
       config {
-        image       = "h4rb0r.acm.acumen-strategy.com/acumen-fe/acumen:IMAGE_TAG_PLACEHOLDER"
+        image       = "h4rb0r.acm.acumen-strategy.com/acumen-advisory/acumen:IMAGE_TAG_PLACEHOLDER"
         ports       = ["http"]
         dns_servers = ["172.17.0.1", "8.8.8.8", "8.8.4.4", "1.1.1.1"]
       }
