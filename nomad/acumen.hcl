@@ -1,16 +1,21 @@
-job "Acumen-Web" {
-  datacenters = ["glynac-dc"] #disesuaikan
+job "acumen" {
+  datacenters = ["acumen-dc"]
   type        = "service"
   namespace   = "platform"
+  priority    = 50
 
   update {
-    max_parallel     = 1
-    health_check     = "task_states"
-    min_healthy_time = "30s"
+    max_parallel = 1
+    stagger      = "30s"
   }
 
-  group "acumen-web" {
+  group "acumen" {
     count = 1
+
+    constraint {
+      attribute = "${attr.unique.hostname}"
+      value     = "AC-Worker-04"
+    }
 
     network {
       port "http" {
@@ -20,36 +25,55 @@ job "Acumen-Web" {
       }
     }
 
+    ephemeral_disk {
+      size = 300
+    }
+
+    restart {
+      attempts = 2
+      interval = "30m"
+      delay    = "15s"
+      mode     = "fail"
+    }
+
+    reschedule {
+      delay          = "30s"
+      delay_function = "exponential"
+      max_delay      = "1h"
+      unlimited      = true
+    }
+
+    migrate {
+      max_parallel     = 1
+      health_check     = "checks"
+      min_healthy_time = "10s"
+      healthy_deadline = "5m"
+    }
+
+    update {
+      max_parallel      = 1
+      health_check      = "task_states"
+      min_healthy_time  = "30s"
+      healthy_deadline  = "5m"
+      progress_deadline = "10m"
+      stagger           = "30s"
+    }
+
     service {
-      name = "acumen-web"
-      tags = ["apps", "logs.promtail", "agent"]
-      port = "http"
-      check {
-        name     = "api-health"
-        type     = "http"
-        path     = "/"
-        port     = "http"
-        interval = "15s"
-        timeout  = "5s"
-      }
+      name      = "acumen"
+      port      = "http"
+      provider  = "consul"
+      tags      = ["apps", "logs.promtail"]
+      on_update = "require_healthy"
     }
 
-    constraint {
-      attribute = "${attr.unique.hostname}"
-      value     = "Worker-08"
-    }
-
-    task "acumen-web" {
+    task "acumen" {
       driver = "docker"
 
       config {
-        image       = "harbor-registry.service.consul:8085/glynac-fe/acumen:IMAGE_TAG_PLACEHOLDER"
-        dns_servers = ["172.17.0.1", "8.8.8.8", "8.8.4.4"]
-        auth {
-          username       = "admin"
-          password       = "GlynacP455"
-          server_address = "harbor-registry.service.consul:8085"
-        }
+        image       = "h4rb0r.acm.acumen-strategy.com/acumen-fe/acumen:IMAGE_TAG_PLACEHOLDER"
+        ports       = ["http"]
+        dns_servers = ["172.17.0.1", "8.8.8.8", "8.8.4.4", "1.1.1.1"]
       }
 
       env {
@@ -59,10 +83,15 @@ job "Acumen-Web" {
 
       resources {
         cpu    = 200
-        memory = 200
+        memory = 270
       }
 
-    }
+      logs {
+        max_files     = 10
+        max_file_size = 10
+      }
 
+      kill_timeout = "5s"
+    }
   }
 }
